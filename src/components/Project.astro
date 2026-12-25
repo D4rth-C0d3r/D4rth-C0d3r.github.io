@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import System from './System.astro';
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { title, summary, repo, featured, system, facts, example } = project.data;
+const hasPage = Boolean(project.body?.trim());
+---
+<article class:list={[featured ? 'feature' : 'plain', { split: example }]}>
+  <div>
+    <h3>{title}</h3>
+    <p>{summary}</p>
+    {system && <System system={system} />}
+    {facts.length > 0 && (
+      <dl class="facts">{facts.map((f) => <div><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
+    )}
+    <div class="more">
+      {hasPage && <a href={`/projects/${project.id}/`}>How {title} works</a>}
+      {repo && <a href={repo}>Source on GitHub<span class="sr">: {title}</span></a>}
+    </div>
+  </div>
+  {example && <pre tabindex="0" aria-label={`${title} example`}><code>{example.trim()}</code></pre>}
+</article>

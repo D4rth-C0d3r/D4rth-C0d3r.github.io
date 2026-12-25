@@ -1,0 +1,56 @@
+---
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/dash/*.webp', { eager: true });
+const themes = { racing: 'Racing', classic: 'Classic', hud: 'Jet HUD' };
+const screens = { map: 'Map', call: 'Call', music: 'Music' };
+const describe = {
+  map: 'right turn in 700 metres onto Hosur Road, over a street map',
+  call: 'incoming call with Accept and Reject',
+  music: 'music player with track title and controls',
+};
+const shots = Object.keys(themes).flatMap((theme) =>
+  Object.keys(screens).map((screen) => ({
+    theme,
+    screen,
+    src: files[`../assets/dash/${theme}-${screen}.webp`].default.src,
+    alt: `sārathi dash, ${themes[theme as keyof typeof themes]} theme: ${describe[screen as keyof typeof describe]}`,
+  })),
+);
+const groups = [
+  { name: 'screen', label: 'Dash screen', items: Object.entries(screens) },
+  { name: 'theme', label: 'Dash theme', items: Object.entries(themes) },
+];
+---
+<figure id="dash">
+  <div class="dash">
+    {shots.map((s, i) => (
+      <img class:list={{ on: i === 0 }} data-theme-name={s.theme} data-screen={s.screen}
+        src={s.src} alt={s.alt} width="480" height="480" loading={i === 0 ? 'eager' : 'lazy'} />
+    ))}
+  </div>
+  {groups.map((g) => (
+    <div class="knob needs-js" role="group" aria-label={g.label}>
+      {g.items.map(([value, text], i) => (
+        <button type="button" data-group={g.name} data-value={value} aria-pressed={i === 0 ? 'true' : 'false'}>{text}</button>
+      ))}
+    </div>
+  ))}
+  <figcaption>
+    <a href="/projects/sarathi/">sārathi</a>, the motorcycle dash I'm building.<br />
+    Real screens from its simulator. Map © OpenMapTiles, data from OpenStreetMap.
+  </figcaption>
+</figure>
+<script>
+  const dash = document.getElementById('dash')!;
+  const buttons = [...dash.querySelectorAll<HTMLButtonElement>('button')];
+  const picked: Record<string, string> = { screen: 'map', theme: 'racing' };
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const { group, value } = button.dataset;
+      picked[group!] = value!;
+      for (const other of buttons.filter((b) => b.dataset.group === group))
+        other.setAttribute('aria-pressed', String(other === button));
+      for (const img of dash.querySelectorAll('img'))
+        img.classList.toggle('on', img.dataset.screen === picked.screen && img.dataset.themeName === picked.theme);
+    });
+  }
+</script>

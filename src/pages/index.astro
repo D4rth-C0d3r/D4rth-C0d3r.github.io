@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Dash from '../components/Dash.astro';
+import Project from '../components/Project.astro';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Sahil Bhonsle, firmware engineer" description="Firmware engineer in Goa, India. Access-control and IoT products, bootloaders, board bring-up and embedded security.">
+  <header class="wrap hero">
+    <div>
+      <h1>Sahil Bhonsle</h1>
+      <p class="role">Firmware Development Engineer, Goa, India</p>
+      <p class="lead">I design and ship firmware for access-control and IoT products, from bootloaders and board bring-up to embedded security.</p>
+      <div class="links">
+        <a class="btn" href="/sahil-bhonsle-resume.pdf" download>Download resume</a>
+        <a href="https://github.com/D4rth-C0d3r">GitHub</a>
+        <a href="https://linkedin.com/in/sahilbhonsle">LinkedIn</a>
+        <a href="mailto:www.sahilbhonsle@gmail.com">Email</a>
+      </div>
+    </div>
+    <Dash />
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="projects">
+      <h2>Projects</h2>
+      {projects.map((project) => <Project project={project} />)}
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="job">
+        <div>
+          <h3>Firmware Development Engineer</h3>
+          <p>Spintly India Pvt. Ltd.</p>
+          <p class="muted">Margao, Goa<br />September 2021 to present</p>
+        </div>
+        <ul>
+          <li>Redesigned the access-control module for door readers, making user search 50% faster across 64,000 users.</li>
+          <li>Brought up boards and wrote firmware for battery-powered door locks with about six months of battery life.</li>
+          <li>Built secure bootloaders, memory management and inter-processor communication for STM32 and nRF52 products.</li>
+          <li>Reviewed hardware schematics and automated release and test work in Python and Bash.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="skills" class="skills">
+      <h2>Skills</h2>
+      <dl>
+        <div><dt>Languages</dt><dd>C, C++, Python, Bash</dd></div>
+        <div><dt>Platforms</dt><dd>STM32, nRF52, Zephyr RTOS, bare metal, Embedded Linux</dd></div>
+        <div><dt>Security</dt><dd>Secure Boot, Root of Trust, AES, ECDSA, ECDH, key management</dd></div>
+        <div><dt>Bench</dt><dd>J-Link, oscilloscope, logic analyzer, Power Profiler Kit II</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <h3>BE, Electronics and Telecommunication Engineering</h3>
+      <p class="muted">Goa College of Engineering, 2017 to 2021</p>
+    </section>
+  </main>
+</Base>

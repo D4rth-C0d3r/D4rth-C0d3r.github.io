@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  system: NonNullable<CollectionEntry<'projects'>['data']['system']>;
+}
+const { from, link, to } = Astro.props.system;
+---
+<div class="system">
+  <div class="node"><b>{from.name}</b><span class="muted">{from.detail}</span></div>
+  <div class="link">
+    <svg viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h156M10 2L2 8l8 6M150 2l8 6-8 6" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    {link.name}<br /><span class="muted">{link.detail}</span>
+  </div>
+  <div class="node"><b>{to.name}</b><span class="muted">{to.detail}</span></div>
+</div>
