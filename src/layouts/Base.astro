@@ -1,64 +1,88 @@
 ---
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-sans/latin-ext-400.css';
-import '@fontsource/ibm-plex-sans/latin-ext-600.css';
-import '@fontsource/jetbrains-mono/latin-400.css';
-import '@fontsource/jetbrains-mono/latin-600.css';
-import '@fontsource/jetbrains-mono/latin-ext-600.css';
-import '../styles/global.css';
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "../styles/global.css";
+import Navigation from '../components/Navigation.astro';
+import { info } from '../lib/info.ts';
+import { absoluteUrl, pageUrl, withBase } from '../lib/paths.ts';
 
-interface Props {
-  title: string;
-  description: string;
-}
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface BaseProps { title?: string; description?: string; ogImage?: string; type?: 'website' | 'article' }
+const { title = info.site.title, description = info.site.description, type = 'website' } = Astro.props as BaseProps;
+const siteName = info.site.name;
+const siteUrl = absoluteUrl('/').replace(/\/+$/, '');
+const canonical = pageUrl(Astro.url.pathname);
+const siteLocale = info.site.locale ?? 'en_US';
 ---
-<!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="description" content={description}/>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')}/>
+    <link rel="mask-icon" href={withBase('/favicon.svg')} color="#222222"/>
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={absoluteUrl('/rss.xml')}/>
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131316"/>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfd"/>
+    <meta name="msapplication-TileColor" content="#131316"/>
+    <meta name="robots" content="index,follow"/>
     <script is:inline>
-      // Before first paint, so a saved light theme doesn't flash dark.
-      document.documentElement.classList.add('js');
-      try {
-        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
-      } catch {}
-    </script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <nav class="wrap top" aria-label="Main">
-      <slot name="home" />
-      <a href="/#projects">Projects</a>
-      <a href="/#experience">Experience</a>
-      <a href="/#skills">Skills</a>
-      <button id="theme" class="needs-js" type="button">Light theme</button>
-    </nav>
-    <slot />
-    <footer><div class="wrap muted">Sahil Bhonsle, Goa, India</div></footer>
-    <script>
-      const root = document.documentElement;
-      const button = document.getElementById('theme')!;
-      const label = () => (button.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme');
-      label();
-      button.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        label();
+      (() => {
+        let stored = null;
         try {
-          localStorage.setItem('theme', root.dataset.theme);
+          stored = localStorage.getItem('theme');
         } catch {}
-      });
+        const dark = stored !== 'light';
+        document.documentElement.classList.toggle('dark', dark);
+      })();
     </script>
-  </body>
+
+    <meta property="og:type" content={type}/>
+    <meta property="og:site_name" content={siteName}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:locale" content={siteLocale}/>
+    {canonical &&
+            <meta property="og:url" content={canonical}/>}
+
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:title" content={title}/>
+    <meta name="twitter:description" content={description}/>
+
+    {canonical &&
+            <link rel="canonical" href={canonical}/>}
+
+    <title>{title}</title>
+    {siteUrl && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": siteName,
+        "url": siteUrl,
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": `${siteUrl}/projects?q={search_term_string}`,
+          "query-input": "required name=search_term_string"
+        }
+      }).replace(/</g, '\\u003c')} />
+    )}
+</head>
+<body class="font-sans antialiased bg-background text-foreground flex flex-col min-h-screen">
+<Navigation />
+<main class="flex-grow flex flex-col">
+<slot/>
+</main>
+<footer class="container mx-auto px-6 pb-8">
+  <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/60 pt-4 font-mono text-xs text-muted-foreground">
+    <span class="inline-flex items-center gap-2">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>[eof]</span>
+      <a href={withBase('/rss.xml')} class="transition-colors hover:text-accent">[rss]</a>
+      <a href={withBase('/sitemap.xml')} class="transition-colors hover:text-accent">[sitemap]</a>
+    </span>
+    <span>© {new Date().getFullYear()} {siteName}</span>
+  </div>
+</footer>
+</body>
 </html>

@@ -1,0 +1,57 @@
+import { type ChangeEvent, useEffect, useState } from 'react'
+
+export type SearchBarProps = {
+  value?: string
+  onChange?: (value: string) => void
+  placeholder?: string
+  className?: string
+}
+
+export default function SearchBar({
+  value = '',
+  onChange,
+  placeholder = 'Search projects...',
+  className = ''
+}: SearchBarProps) {
+  const [shortcutLabel, setShortcutLabel] = useState('Ctrl K')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent)) {
+      setShortcutLabel('⌘ K')
+    }
+  }, [])
+
+  return (
+    <div className={`relative ${className}`}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        value={value ?? ''}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange?.(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-border/60 bg-muted/30 pl-10 pr-16 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/80 transition-all"
+        aria-label={placeholder}
+      />
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+        <kbd className="inline-flex items-center rounded-none border border-border/80 bg-muted/60 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+          {shortcutLabel}
+        </kbd>
+      </div>
+    </div>
+  )
+}

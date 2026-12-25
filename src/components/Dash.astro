@@ -35,7 +35,6 @@ const groups = [
     </div>
   ))}
   <figcaption>
-    <a href="/projects/sarathi/">sārathi</a>, the motorcycle dash I'm building.<br />
     Real screens from its simulator. Map © OpenMapTiles, data from OpenStreetMap.
   </figcaption>
 </figure>
@@ -54,3 +53,13 @@ const groups = [
     });
   }
 </script>
+<style>
+  figure{margin:0 0 2.5rem;text-align:center}
+  .dash{position:relative;width:min(320px,80vw);aspect-ratio:1;margin:0 auto 1.25rem;border-radius:50%;overflow:hidden;border:1px solid var(--border);background:#000}
+  .dash img{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0}
+  .dash img.on{opacity:1}
+  .knob{display:flex;justify-content:center;gap:.5rem;margin-bottom:.5rem}
+  .knob button{min-height:40px;padding:0 .9rem;border:1px solid var(--border);color:var(--muted-foreground);font-size:.8125rem;cursor:pointer}
+  .knob button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+  figcaption{margin-top:1rem;font-size:.75rem;color:var(--muted-foreground)}
+</style>

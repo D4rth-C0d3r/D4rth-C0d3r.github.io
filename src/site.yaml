@@ -1,0 +1,36 @@
+name: Sahil Bhonsle
+role: Firmware Development Engineer, Goa, India
+home:
+  bio: I design and ship firmware for access-control and IoT products, from bootloaders and board bring-up to embedded security.
+site:
+  name: d4rth-c0d3r.github.io
+  url: https://d4rth-c0d3r.github.io
+  title: Sahil Bhonsle, firmware engineer
+  description: Firmware engineer in Goa, India. Access-control and IoT products, bootloaders, board bring-up and embedded security.
+  locale: en_US
+contacts:
+  - {label: email, text: www.sahilbhonsle@gmail.com, href: "mailto:www.sahilbhonsle@gmail.com"}
+  - {label: github, text: "@D4rth-C0d3r", href: "https://github.com/D4rth-C0d3r", target: _blank, rel: noopener noreferrer}
+  - {label: linkedin, text: sahilbhonsle, href: "https://linkedin.com/in/sahilbhonsle", target: _blank, rel: noopener noreferrer}
+resume:
+  name: Sahil Bhonsle
+  role: Firmware Development Engineer
+  bio: Firmware engineer with over 5 years of experience designing and shipping production firmware for commercial access-control and IoT products on ARM Cortex-M (STM32, nRF52) and Embedded Linux.
+  downloads:
+    cv: {label: download cv, text: resume.pdf, href: /sahil-bhonsle-resume.pdf, filename: sahil-bhonsle-resume.pdf}
+  experience:
+    - role: Firmware Development Engineer
+      company: Spintly India Pvt. Ltd.
+      period: Sep 2021 to present
+      description:
+        - Redesigned the access-control module for door readers, making user search 50% faster across 64,000 users.
+        - Brought up boards and wrote firmware for battery-powered door locks with about six months of battery life.
+        - Built secure bootloaders, memory management and inter-processor communication for STM32 and nRF52 products.
+        - Reviewed hardware schematics and automated release and test work in Python and Bash.
+  skills:
+    - {category: Languages, items: [C, C++, Python, Bash]}
+    - {category: Platforms, items: [STM32, nRF52, Zephyr RTOS, Bare metal, Embedded Linux]}
+    - {category: Security, items: [Secure Boot, Root of Trust, AES, ECDSA, ECDH, Key management]}
+    - {category: Bench, items: [J-Link, Oscilloscope, Logic analyzer, Power Profiler Kit II]}
+  education:
+    - {degree: "BE, Electronics and Telecommunication Engineering", institution: Goa College of Engineering, period: 2017 to 2021}

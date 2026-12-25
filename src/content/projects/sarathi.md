@@ -1,21 +1,11 @@
 ---
 title: sārathi
-summary: An open-source motorcycle navigation dash. The phone does the thinking, and a round display on the handlebar shows the next turn, calls and music. It has three themes and works entirely from one knob, so you can use it with gloves on.
-order: 1
-featured: true
-repo: https://github.com/D4rth-C0d3r/sarathi
-system:
-  from: { name: Android app, detail: "Routing, calls and music, in Kotlin" }
-  link: { name: Bluetooth LE, detail: bonded and encrypted }
-  to: { name: ESP32-S3 dash, detail: "Display and rotary knob, in C++17" }
-facts:
-  - label: Protocol
-    text: Custom and versioned. Firmware and app are tested against the same vectors.
-  - label: Updates
-    text: Signed releases over Wi-Fi, with rollback if one fails.
-  - label: Status
-    text: Working on the desk, not yet tested on a ride. Built with Claude Code.
+description: An open-source motorcycle navigation dash. The phone does the thinking, and a round display on the handlebar shows the next turn, calls and music.
+date: 2026-10-20
+tags: [esp32, cpp, kotlin, bluetooth]
 ---
+
+[Source on GitHub](https://github.com/D4rth-C0d3r/sarathi)
 
 In Sanskrit, a sārathi is a charioteer. This one is a 480×480 round display with a rotary knob, built on an ESP32-S3 board, and an Android app that feeds it.
 

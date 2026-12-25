@@ -1,63 +1,72 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Dash from '../components/Dash.astro';
-import Project from '../components/Project.astro';
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+import Base from "../layouts/Base.astro";
+import Dash from "../components/Dash.astro";
+import { getArchivePosts } from "../lib/archive_data";
+import { withBase } from "../lib/paths";
+import { info, resume } from "../lib/info";
+
+const projects = await getArchivePosts();
+const link = "text-muted-foreground underline underline-offset-2 decoration-accent/50 hover:text-accent hover:decoration-accent transition-colors";
+const prompt = "mb-5 font-mono text-sm text-muted-foreground";
 ---
-<Base title="Sahil Bhonsle, firmware engineer" description="Firmware engineer in Goa, India. Access-control and IoT products, bootloaders, board bring-up and embedded security.">
-  <header class="wrap hero">
-    <div>
-      <h1>Sahil Bhonsle</h1>
-      <p class="role">Firmware Development Engineer, Goa, India</p>
-      <p class="lead">I design and ship firmware for access-control and IoT products, from bootloaders and board bring-up to embedded security.</p>
-      <div class="links">
-        <a class="btn" href="/sahil-bhonsle-resume.pdf" download>Download resume</a>
-        <a href="https://github.com/D4rth-C0d3r">GitHub</a>
-        <a href="https://linkedin.com/in/sahilbhonsle">LinkedIn</a>
-        <a href="mailto:www.sahilbhonsle@gmail.com">Email</a>
-      </div>
-    </div>
-    <Dash />
-  </header>
-
-  <main id="main" class="wrap">
-    <section id="projects">
-      <h2>Projects</h2>
-      {projects.map((project) => <Project project={project} />)}
-    </section>
-
-    <section id="experience">
-      <h2>Experience</h2>
-      <div class="job">
-        <div>
-          <h3>Firmware Development Engineer</h3>
-          <p>Spintly India Pvt. Ltd.</p>
-          <p class="muted">Margao, Goa<br />September 2021 to present</p>
+<Base title={info.site.title} description={info.site.description}>
+  <div class="mx-auto w-full max-w-5xl px-6 pb-20">
+    <section class="grid items-center gap-12 py-14 md:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+      <div>
+        <p class="mb-3 font-mono text-xs text-muted-foreground"><span class="text-accent">~ $</span> whoami<span class="blink-caret text-accent ml-0.5">▌</span></p>
+        <h1 class="mb-2 text-4xl lg:text-5xl font-bold tracking-tight text-balance">{info.name}</h1>
+        <p class="mb-5 text-lg text-muted-foreground">{info.role}</p>
+        <p class="mb-8 text-base md:text-lg text-foreground/85 leading-relaxed text-pretty">{info.home.bio}</p>
+        <a href={withBase(resume.downloads.cv.href)} download={resume.downloads.cv.filename}
+          class="mb-8 inline-flex min-h-11 items-center border border-border bg-foreground px-4 text-sm font-semibold text-background hover:bg-foreground/90 transition-colors">Download resume</a>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {info.contacts.map((c) => <div>[{c.label}: <a href={c.href} target={c.target} rel={c.rel} class={link}>{c.text}</a>]</div>)}
         </div>
-        <ul>
-          <li>Redesigned the access-control module for door readers, making user search 50% faster across 64,000 users.</li>
-          <li>Brought up boards and wrote firmware for battery-powered door locks with about six months of battery life.</li>
-          <li>Built secure bootloaders, memory management and inter-processor communication for STM32 and nRF52 products.</li>
-          <li>Reviewed hardware schematics and automated release and test work in Python and Bash.</li>
-        </ul>
+      </div>
+      <div>
+        <Dash />
+        <p class="-mt-6 text-center text-sm"><a class={link} href={withBase('/projects/sarathi')}>How sārathi works</a></p>
       </div>
     </section>
 
-    <section id="skills" class="skills">
-      <h2>Skills</h2>
-      <dl>
-        <div><dt>Languages</dt><dd>C, C++, Python, Bash</dd></div>
-        <div><dt>Platforms</dt><dd>STM32, nRF52, Zephyr RTOS, bare metal, Embedded Linux</dd></div>
-        <div><dt>Security</dt><dd>Secure Boot, Root of Trust, AES, ECDSA, ECDH, key management</dd></div>
-        <div><dt>Bench</dt><dd>J-Link, oscilloscope, logic analyzer, Power Profiler Kit II</dd></div>
+    <section class="border-t border-border/60 py-12">
+      <h2 class={prompt}><span class="text-accent" aria-hidden="true">~ $ ls </span>projects</h2>
+      <ul class="grid gap-4 md:grid-cols-2">
+        {projects.map((p) => (
+          <li class="group relative border border-border/70 bg-card p-5 transition-colors hover:border-accent/50">
+            <h3 class="font-semibold"><a class="after:absolute after:inset-0 group-hover:text-accent" href={withBase(`/projects/${p.slug}`)}>{p.title}</a></h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground text-pretty">{p.excerpt}</p>
+            <p class="mt-4 text-xs text-muted-foreground">{p.tags.map((t) => `#${t}`).join(' ')}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="border-t border-border/60 py-12">
+      <h2 class={prompt}><span class="text-accent" aria-hidden="true">~ $ cat </span>experience</h2>
+      {resume.experience.map((job) => (
+        <div class="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-10">
+          <div>
+            <h3 class="font-semibold">{job.role}</h3>
+            <p class="mt-1 text-sm text-muted-foreground">{job.company}<br />{job.period}</p>
+          </div>
+          <ul class="list-disc space-y-3 pl-5 text-sm leading-relaxed text-foreground/85 marker:text-accent">
+            {job.description.map((d) => <li class="text-pretty">{d}</li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="border-t border-border/60 pt-12">
+      <h2 class={prompt}><span class="text-accent" aria-hidden="true">~ $ cat </span>skills</h2>
+      <dl class="space-y-3 text-sm">
+        {resume.skills.map((s) => (
+          <div class="grid gap-1 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-10">
+            <dt class="font-semibold">{s.category}</dt>
+            <dd class="text-muted-foreground">{s.items.join(', ')}</dd>
+          </div>
+        ))}
       </dl>
     </section>
-
-    <section>
-      <h2>Education</h2>
-      <h3>BE, Electronics and Telecommunication Engineering</h3>
-      <p class="muted">Goa College of Engineering, 2017 to 2021</p>
-    </section>
-  </main>
+  </div>
 </Base>

@@ -1,0 +1,62 @@
+---
+import GlobalSearch from './projects/GlobalSearch.astro';
+import { stripBase, withBase } from '../lib/paths';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/resume', label: 'Resume' },
+];
+const pagePath = stripBase(Astro.url.pathname);
+function isActiveHref(href: string) {
+  if (href === '/') return pagePath === '/';
+  return pagePath === href || pagePath.startsWith(href + '/');
+}
+function linkClass(href: string) {
+  const active = isActiveHref(href);
+  return `text-sm transition-colors ${active ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'}`;
+}
+---
+<nav class="sticky top-0 z-50 border-b border-border/50 bg-background">
+  <div class="container mx-auto px-6">
+    <div class="flex min-h-16 flex-wrap items-center justify-center gap-x-4 gap-y-1 py-3 sm:gap-x-6">
+      {links.map((l) => {
+        const active = isActiveHref(l.href);
+        return (
+          <a href={withBase(l.href)} class={linkClass(l.href)} aria-current={active ? 'page' : undefined}>
+            <span aria-hidden="true" class="inline-block w-4 text-accent">{active ? '>' : ''}</span> {l.label}
+          </a>
+        );
+      })}
+      <span aria-hidden="true" class="hidden text-border sm:inline">|</span>
+      <GlobalSearch />
+      <span aria-hidden="true" class="hidden text-border sm:inline">|</span>
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle theme"
+        class="shrink-0 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >[theme: <span data-theme-label>dark</span>]</button>
+    </div>
+  </div>
+</nav>
+<script is:inline>
+  (() => {
+    const button = document.querySelector('[data-theme-toggle]');
+    const label = document.querySelector('[data-theme-label]');
+    if (!button || !label) return;
+    const sync = () => {
+      const dark = document.documentElement.classList.contains('dark');
+      label.textContent = dark ? 'dark' : 'light';
+      button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
+    };
+    sync();
+    button.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      } catch {}
+      sync();
+    });
+  })();
+</script>
